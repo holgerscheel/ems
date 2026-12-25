@@ -6,6 +6,7 @@ authors:
   - family-names: Scheel
     given-names: Holger
 url: "https://www.holger-scheel.de/ems/"
+doi: 10.5281/zenodo.25637810
 repository-code: "https://github.com/holgerscheel/ems"
 license: MIT
 preferred-citation:
@@ -17,3 +18,4 @@ preferred-citation:
   year: 2026
   version: "2.0"
   url: "https://www.holger-scheel.de/ems/"
+  doi: 10.5281/zenodo.25637810

@@ -136,6 +136,7 @@ known vulnerabilities.
 3. Set the version, for example with `npm version 2.0.1 --no-git-tag-version`. The About dialog
    takes it from `package.json`. If the handbook gets a new version too, change it in
    `handbook/ems-manual.tex` and everywhere the citation stands, see "How to cite".
+   Say what is new in `release-notes.md`. It becomes the text of the release on GitHub and Zenodo.
 4. If `handbook/ems-manual.tex` has changed, build `handbook/ems-manual.pdf` again and commit it.
 5. Run `npm run check`, `npm test` and `npm run build`. Open `dist/ems.html` with a double click,
    run a model on the example and save the result as Excel, in Chrome or Edge, Firefox and Safari.
@@ -164,7 +165,9 @@ gh attestation verify ems.html --repo holgerscheel/ems
 ## How to cite
 
 Scheel, Holger (2026), *EMS: Efficiency Measurement System User's Manual*, Version 2.0,
-https://www.holger-scheel.de/ems/
+https://www.holger-scheel.de/ems/, https://doi.org/10.5281/zenodo.25637810
+
+This DOI from Zenodo stands for all versions of EMS. Zenodo also gives every release a DOI of its own.
 
 The same citation is in `CITATION.cff`, in the help in `src/index.html` and in the handbook.
 
