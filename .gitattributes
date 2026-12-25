@@ -2,3 +2,5 @@
 *.xls binary
 *.xlsx binary
 *.ico binary
+*.pdf binary
+*.png binary
