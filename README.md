@@ -122,9 +122,11 @@ known vulnerabilities.
 5. Open `dist/ems.html` with a double click, run a model on the example and save the result as
    Excel, in Chrome or Edge, Firefox and Safari.
 6. Create a release on GitHub with the version as its tag, for example `v2.0.1`, and attach
-   `dist/ems.html` before publishing it. Keep exactly this file name: the address
-   https://github.com/holgerscheel/ems/releases/latest/download/ems.html then always gives the
-   newest file, and the web page needs no change.
+   `dist/ems.html` and the handbook `ems-manual.pdf` before publishing it, also if the handbook
+   has not changed. Keep exactly these file names: the addresses
+   https://github.com/holgerscheel/ems/releases/latest/download/ems.html and
+   https://github.com/holgerscheel/ems/releases/latest/download/ems-manual.pdf then always give
+   the newest files. The web page uses the first, the help in EMS the second.
 7. The workflow `.github/workflows/pages.yml` then puts this file online. After a few minutes,
    open https://holgerscheel.github.io/ems/ and check the version in the About dialog. If the
    workflow failed, for example because the file was missing, correct the release and choose
