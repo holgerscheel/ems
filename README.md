@@ -136,6 +136,7 @@ known vulnerabilities.
 3. Set the version, for example with `npm version 2.0.1 --no-git-tag-version`. The About dialog
    takes it from `package.json`. If the handbook gets a new version too, change it in
    `handbook/ems-manual.tex` and everywhere the citation stands, see "How to cite".
+   Say what is new in `release-notes.md`. It becomes the text of the release on GitHub and Zenodo.
 4. If `handbook/ems-manual.tex` has changed, build `handbook/ems-manual.pdf` again and commit it.
 5. Run `npm run check`, `npm test` and `npm run build`. Open `dist/ems.html` with a double click,
    run a model on the example and save the result as Excel, in Chrome or Edge, Firefox and Safari.
