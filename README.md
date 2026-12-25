@@ -4,12 +4,9 @@ Software for data envelopment analysis (DEA) as a single HTML file. It runs with
 without a server. All computations take place on the user's computer with HiGHS (WebAssembly);
 no data is uploaded.
 
-The scope is that of EMS 1.3: convex and nonconvex (FDH) technologies, four returns to scale,
-radial, additive, maxAverage and minAverage distances in three orientations, superefficiency,
-weights restrictions, non-discretionary factors, selection of DMUs, window analysis and
-Malmquist. Scores are defined as in the EMS 1.3 handbook. For example, 0% means efficient for
-the non-oriented radial distance, and the additive score is the sum of slacks in the units of
-the data file.
+EMS covers convex and nonconvex (FDH) technologies, four returns to scale, radial, additive,
+maxAverage and minAverage distances in three orientations, superefficiency, weights
+restrictions, non-discretionary factors, selection of DMUs, window analysis and Malmquist.
 
 ## Build and test
 
@@ -58,20 +55,18 @@ If a model violates this, the run stops with a message.
   optimality is checked against all DMUs.
 - FDH needs no LP: every DMU is tried as the benchmark.
 
-## Decisions where EMS 1.3 leaves room or this version differs
+## Conventions
 
+- Scores: 0% means efficient for the non-oriented radial distance. The additive score is the sum
+  of slacks in the units of the data file.
 - maxAverage and minAverage with input or output orientation: the average runs over the
-  measured side only, as in the handbook. The original program averages over all inputs and
-  outputs and counts the other side as 100%.
-- A DMU outside the technology ({X}) can score better than 100% without superefficiency, as the
-  definition says. The original program shows 100%. In the sheet Malmquist of
-  `examples/example.xls` two such scores have been corrected to 48.56% and 99.69%.
-  The Malmquist index needs these scores: in the example of the DEAP 2.1 guide (Coelli 1996),
+  measured side only.
+- A DMU outside the technology ({X}) can score better than 100% without superefficiency. The
+  Malmquist index needs these scores: in the example of the DEAP 2.1 guide (Coelli 1996),
   which this program reproduces, one of them is 1.333.
-- Weights for a score "big": EMS 1.3 shows output weights with a huge scale (input orientation).
-  This version shows the same proportions, scaled so that the weighted outputs of the DMU sum
-  to 1 (or its weighted inputs, if all weighted outputs are 0). With these
-  weights the ratio that the input-oriented score maximizes has the denominator 0.
+- Weights for a score "big" are scaled so that the weighted outputs of the DMU sum to 1 (or its
+  weighted inputs, if all weighted outputs are 0). With these weights the ratio that the
+  input-oriented score maximizes has the denominator 0.
 - minAverage: the boundary is judged by discretionary factors with a positive value. A DMU that
   is on the boundary already gets the efficient score. Not available for FDH.
 - FDH has no choice of returns to scale and no weights restrictions.
@@ -85,11 +80,19 @@ If a model violates this, the run stops with a message.
   "undefined" means that there is no score by definition.
 - Optimal weights and benchmarks need not be unique, so they can differ between solvers.
 
+## Coming from EMS 1.3
+
+The file format is the same. Results differ in three places: oriented maxAverage and minAverage
+(EMS 1.3 also averaged over the other side, counted as 100%), DMUs outside the technology (EMS
+1.3 cut their scores off at 100%) and the scale of the weights for a score "big". In the sheet
+Malmquist of `examples/example.xlsx`, two scores that had been cut off are corrected to 48.56%
+and 99.69%.
+
 ## Where the expected test results come from
 
 | Test | Source |
 |---|---|
-| `ems13.test.ts` | results saved by the original EMS with the solver BPMPD |
+| `ems13.test.ts` | results saved by EMS 1.3 with the solver BPMPD |
 | `literature.test.ts` | textbook examples |
 | `r-packages.test.ts` | `make_r_reference.R`, which runs the R packages Benchmarking and deaR |
 | `reference.test.ts` | `make_reference.py`, which solves the multiplier form in Python |
