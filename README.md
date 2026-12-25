@@ -122,13 +122,22 @@ known vulnerabilities.
 5. Open `dist/ems.html` with a double click, run a model on the example and save the result as
    Excel, in Chrome or Edge, Firefox and Safari.
 6. Create a release on GitHub with the version as its tag, for example `v2.0.1`, and attach
-   `dist/ems.html` before publishing it. Keep exactly this file name: the address
-   https://github.com/holgerscheel/ems/releases/latest/download/ems.html then always gives the
-   newest file, and the web page needs no change.
+   three files before publishing it: `dist/ems.html`, the handbook `ems-manual.pdf` and
+   `examples/example.xlsx`. Attach all three every time, also those that have not changed, and
+   keep exactly these file names. Addresses such as
+   https://github.com/holgerscheel/ems/releases/latest/download/ems.html then always give the
+   newest files. The web page and the help in EMS link to them.
 7. The workflow `.github/workflows/pages.yml` then puts this file online. After a few minutes,
    open https://holgerscheel.github.io/ems/ and check the version in the About dialog. If the
    workflow failed, for example because the file was missing, correct the release and choose
    "Re-run jobs" under Actions.
+
+## How to cite
+
+Scheel, Holger (2026), *EMS: Efficiency Measurement System User's Manual*, Version 2.0,
+https://www.holger-scheel.de/ems/
+
+The same citation is in `CITATION.cff`, in the help in `src/index.html` and in the handbook.
 
 ## Credits
 
