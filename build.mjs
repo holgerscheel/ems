@@ -49,6 +49,7 @@ const licenses = [
 const escapeHtml = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const html = read("src/index.html").toString()
+  .replace("/*VERSION*/", JSON.parse(read("package.json")).version)
   .replace("/*LICENSES*/", () => escapeHtml(licenses))
   .replaceAll("/*ICON*/", `data:image/x-icon;base64,${read("src/ems.ico").toString("base64")}`)
   .replace("/*STYLE*/", () => read("src/style.css").toString())

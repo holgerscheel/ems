@@ -119,21 +119,33 @@ known vulnerabilities.
    report new versions, because the package does not come from npm.
 2. Other packages: run `npm audit` and `npm outdated`. If HiGHS changes, also check
    `src/highs-components.txt`.
-3. Set the version, for example 2.0.1, in `package.json` and in the About dialog in
-   `src/index.html`, and run `npm install` to update `package-lock.json`.
-4. Run `npm run check`, `npm test` and `npm run build`.
-5. Open `dist/ems.html` with a double click, run a model on the example and save the result as
-   Excel, in Chrome or Edge, Firefox and Safari.
-6. Create a release on GitHub with the version as its tag, for example `v2.0.1`, and attach
-   three files before publishing it: `dist/ems.html`, the handbook `ems-manual.pdf` and
-   `examples/example.xlsx`. Attach all three every time, also those that have not changed, and
-   keep exactly these file names. Addresses such as
-   https://github.com/holgerscheel/ems/releases/latest/download/ems.html then always give the
-   newest files. The web page and the help in EMS link to them.
-7. The workflow `.github/workflows/pages.yml` then puts this file online. After a few minutes,
-   open https://holgerscheel.github.io/ems/ and check the version in the About dialog. If the
-   workflow failed, for example because the file was missing, correct the release and choose
-   "Re-run jobs" under Actions.
+3. Set the version, for example with `npm version 2.0.1 --no-git-tag-version`. The About dialog
+   takes it from `package.json`. If the handbook gets a new version too, change it in
+   `handbook/ems-manual.tex` and everywhere the citation stands, see "How to cite".
+4. If `handbook/ems-manual.tex` has changed, build `handbook/ems-manual.pdf` again and commit it.
+5. Run `npm run check`, `npm test` and `npm run build`. Open `dist/ems.html` with a double click,
+   run a model on the example and save the result as Excel, in Chrome or Edge, Firefox and Safari.
+6. When everything is on `main`, choose Actions > Release > Run workflow on GitHub. The workflow
+   `.github/workflows/release.yml` tests and builds EMS, creates the release with `ems.html`,
+   `ems-manual.pdf` and `example.xlsx`, and puts EMS online. It creates nothing if a test fails
+   or the version already has a release.
+7. After a few minutes, open https://holgerscheel.github.io/ems/ and check the version in the
+   About dialog. If only the job "open-ems" failed, choose "Re-run failed jobs".
+
+Keep the names of the three files. Addresses such as
+https://github.com/holgerscheel/ems/releases/latest/download/ems.html then always give the newest
+files. The web page and the help in EMS link to them.
+
+## Check that EMS is safe
+
+- `ems.html` tells the browser to block all background connections, see
+  `Content-Security-Policy` in `src/index.html`. So EMS cannot send data unnoticed.
+- GitHub builds `ems.html` from this source code and signs a proof of origin. To check a
+  downloaded file with the [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify ems.html --repo holgerscheel/ems
+```
 
 ## How to cite
 

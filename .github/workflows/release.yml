@@ -1,0 +1,61 @@
+# Builds EMS, creates the release with its three files and puts ems.html online at
+# https://holgerscheel.github.io/ems/. Start it under Actions > Release > Run workflow.
+name: Release
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write           # to create the release
+      id-token: write           # to sign the proof of origin
+      attestations: write       # to store it
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Prove that ems.html was built here from this source code
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/ems.html
+      - name: Create the release with the version from package.json
+        run: >
+          gh release create "v$(node -p 'require("./package.json").version')"
+          dist/ems.html handbook/ems-manual.pdf examples/example.xlsx
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  open-ems:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read   # to download the file from the release
+      pages: write     # to publish it
+      id-token: write  # to prove to GitHub Pages that this workflow publishes it
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download ems.html from the release
+        run: |
+          mkdir site
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern ems.html --output site/index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
