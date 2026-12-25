@@ -29,7 +29,7 @@ const workerSource = await bundle("src/dea/worker.ts");
 const embedded = {
   "embedded:worker": { contents: workerSource, loader: "text" },
   "embedded:highs.wasm.gz": { contents: gzipSync(readFileSync(highsFile("build/highs.wasm")), { level: 9 }), loader: "binary" },
-  "embedded:example.xls": { contents: read("examples/example.xls"), loader: "binary" },
+  "embedded:example.xlsx": { contents: read("examples/example.xlsx"), loader: "binary" },
 };
 const embedFiles = {
   name: "embedded",

@@ -91,8 +91,8 @@ test("CRS RAD OUT with weights restrictions and superefficiency", () => {
   assertSlacks(results, saved);
 });
 
-test("CRS RAD IN with superefficiency: the sheet Results of example.xls", () => {
-  const rows = utils.sheet_to_json<(string | number)[]>(read(file("../examples/example.xls")).Sheets.Results, { header: 1 }).slice(1, 49);
+test("CRS RAD IN with superefficiency: the sheet Results of example.xlsx", () => {
+  const rows = utils.sheet_to_json<(string | number)[]>(read(file("../examples/example.xlsx")).Sheets.Results, { header: 1 }).slice(1, 49);
   const results = evaluate({ superefficiency: true }, ems13);
   assertBenchmarks(results, rows.map(row => parseBenchmarks(String(row[8]))));
   results.forEach((result, o) => {
@@ -187,8 +187,8 @@ test("CRS MINAVG IN: scores, benchmarks, weights, factors and slacks", () =>
 
 // In the original sheet the first two DMUs of period 0 had 100% on the technology of period 1.
 // They lie outside this technology, so their scores were corrected to 48.56% and 99.69%.
-test("Malmquist: the sheet Malmquist of example.xls", () => {
-  const sheet = read(file("../examples/example.xls")).Sheets.Malmquist;
+test("Malmquist: the sheet Malmquist of example.xlsx", () => {
+  const sheet = read(file("../examples/example.xlsx")).Sheets.Malmquist;
   const column = (name: string, firstRow: number) => [0, 1, 2].map(k => Number(sheet[`${name}${firstRow + k}`].v));
   const assertClose = (actual: number[], expected: number[]) =>
     actual.forEach((value, k) => near(value, expected[k], 0.000051, `DMU ${k + 1}`));

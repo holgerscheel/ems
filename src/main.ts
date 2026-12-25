@@ -1,4 +1,4 @@
-import exampleFile from "embedded:example.xls";
+import exampleFile from "embedded:example.xlsx";
 import highsWasm from "embedded:highs.wasm.gz";
 import workerSource from "embedded:worker";
 import { isTextFile, readCells, readRequiredCells } from "./data/readFile.ts";
@@ -98,7 +98,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-e
   button.addEventListener("click", () => {
     if (running) return;
     byId<HTMLDialogElement>("help-dialog").close();
-    loadData(exampleFile, "example.xls");
+    loadData(exampleFile, "example.xlsx");
   });
 
 document.addEventListener("dragover", event => event.preventDefault());
