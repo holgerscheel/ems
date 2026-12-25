@@ -85,7 +85,7 @@ If a model violates this, the run stops with a message.
 The file format is the same. Results differ in three places: oriented maxAverage and minAverage
 (EMS 1.3 also averaged over the other side, counted as 100%), DMUs outside the technology (EMS
 1.3 cut their scores off at 100%) and the scale of the weights for a score "big". In the sheet
-Malmquist of `examples/example.xls`, two scores that had been cut off are corrected to 48.56%
+Malmquist of `examples/example.xlsx`, two scores that had been cut off are corrected to 48.56%
 and 99.69%.
 
 ## Where the expected test results come from
