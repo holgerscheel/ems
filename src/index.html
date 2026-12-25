@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The browser allows only what this file contains. connect-src 'none' blocks background
+     connections to servers. Workers and result windows inherit this. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMS – Efficiency Measurement System</title>
 <link rel="icon" href="/*ICON*/">
@@ -168,7 +171,7 @@
 <dialog id="about-dialog" aria-labelledby="about-title">
   <form method="dialog">
     <h2 id="about-title">About EMS</h2>
-    <p>Efficiency Measurement System<br>Version 2.0.0<br>Copyright © 2026 Holger Scheel</p>
+    <p>Efficiency Measurement System<br>Version /*VERSION*/<br>Copyright © 2026 Holger Scheel<br><a class="link" href="https://www.holger-scheel.de/ems/impressum.html" target="_blank" rel="noreferrer">Impressum</a></p>
     <p>EMS is open source software under the MIT license. It uses HiGHS to solve linear programs and SheetJS to read and write Excel files.</p>
     <p>EMS 2.0 was developed with the help of Claude (Anthropic).</p>
     <h3 id="licenses-title">Licenses</h3>
