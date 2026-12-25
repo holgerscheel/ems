@@ -1,4 +1,4 @@
-	Cost {I}	stuff {I}	clients {I}	revenue {O}	satisfaction  {O}
+	cost {I}	staff {I}	clients {I}	revenue {O}	satisfaction  {O}
 F1	152.65	129.95	128.63	122.85	154.12
 F2	138.92	134.55	157.66	153.48	171.37
 F3	137.19	115.32	106.78	131.6	144.7

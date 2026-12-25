@@ -40,7 +40,7 @@ export function planJobs(selection: Selection, dmuCount: number): Job[] {
   }));
 }
 
-/** Title of a result as in EMS 1.3, e.g. "example.xls CRS RAD IN WR-example". */
+/** Title of a result as in EMS 1.3, e.g. "example.xlsx CRS RAD IN WR-example". */
 export function resultTitle(data: Dataset, spec: ModelSpec, restrictions: WeightsRestrictions | null, job: Job): string {
   return [
     data.name,

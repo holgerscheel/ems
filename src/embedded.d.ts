@@ -7,7 +7,7 @@ declare module "embedded:highs.wasm.gz" {
   const bytes: Uint8Array<ArrayBuffer>;
   export default bytes;
 }
-declare module "embedded:example.xls" {
+declare module "embedded:example.xlsx" {
   const bytes: Uint8Array<ArrayBuffer>;
   export default bytes;
 }

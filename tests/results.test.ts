@@ -27,7 +27,7 @@ function target(own: number[], isInput: boolean, factors: number[], result: DmuR
 }
 
 const random = randomDataset(120, 3, 2);
-/** A restriction that links an input and an output: the weight of Cost is at least half that of revenue */
+/** A restriction that links an input and an output: the weight of cost is at least half that of revenue */
 const linkedWeights = { name: "linked", rowNames: ["LinkA"], wp: [[1, 0, 0]], wq: [[-0.5, 0]] };
 const datasets = [example, exampleWithNegatives, exampleWithZeros, withFixed(exampleWithZeros, "clients", "satisfaction"), random];
 

@@ -9,9 +9,9 @@ import type { Dataset, DmuResult, Factor, Job, ModelSpec, WeightsRestrictions } 
 export const file = (path: string) => readFileSync(new URL(path, import.meta.url));
 
 /** The example that comes with the program: 48 DMUs */
-const exampleSheet = (name: "Data" | "Weights") => readCells(file("../examples/example.xls"), "example.xls", name)!;
-export const example = parseData(exampleSheet("Data"), "example.xls");
-export const exampleWeights = parseWeights(exampleSheet("Weights"), "example.xls", example);
+const exampleSheet = (name: "Data" | "Weights") => readCells(file("../examples/example.xlsx"), "example.xlsx", name)!;
+export const example = parseData(exampleSheet("Data"), "example.xlsx");
+export const exampleWeights = parseWeights(exampleSheet("Weights"), "example.xlsx", example);
 
 /** The same, but the input "clients" of F5, F18 and F33 is 0. The files in reference/ belong to these data. */
 export const exampleWithZeros: Dataset = {
@@ -54,7 +54,7 @@ export function evaluate(spec: Partial<ModelSpec>, scenario: Scenario = {}): Dmu
 
 /**
  * Malmquist index of each DMU between consecutive periods, and the scores it is made of.
- * It combines the runs as the sheet Malmquist of example.xls does: window analysis with width 1
+ * It combines the runs as the sheet Malmquist of example.xlsx does: window analysis with width 1
  * for the scores within a period, and Malmquist runs across periods in both directions.
  */
 export function malmquist(data: Dataset, periods: number, orientation: "IN" | "OUT") {

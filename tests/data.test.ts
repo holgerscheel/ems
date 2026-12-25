@@ -10,16 +10,23 @@ const parseText = (text: string) => parseData(readCells(new TextEncoder().encode
 
 test("An Excel file is read completely", () => {
   assert.equal(example.dmuNames.length, 48);
-  assert.deepEqual(example.inputs.map(f => f.name), ["Cost {I}", "stuff {I}", "clients {I}"]);
+  assert.deepEqual(example.inputs.map(f => f.name), ["cost {I}", "staff {I}", "clients {I}"]);
   assert.deepEqual(example.x[0], [152.65, 129.95, 128.63]);
   assert.deepEqual(exampleWeights.wp, [[1, -1, 0], [0, 0, 0], [0, 0, 0]]);
   assert.deepEqual(exampleWeights.wq, [[0, 0], [1, -0.3], [-1, 3]]);
 });
 
-test("Text files give the same data as the Excel file", () => {
-  const data = parseData(readCells(file("../examples/example.txt"), "example.txt", "Data")!, "example.xls");
+test("The old Excel format .xls gives the same data and weights restrictions", () => {
+  const old = (name: "Data" | "Weights") => readCells(file("reference/example.xls"), "example.xls", name)!;
+  const data = parseData(old("Data"), "example.xlsx");
   assert.deepEqual(data, example);
-  assert.deepEqual(parseWeights(readCells(file("../examples/weights.txt"), "weights.txt", "Weights")!, "example.xls", data), exampleWeights);
+  assert.deepEqual(parseWeights(old("Weights"), "example.xlsx", data), exampleWeights);
+});
+
+test("Text files give the same data as the Excel file", () => {
+  const data = parseData(readCells(file("../examples/example.txt"), "example.txt", "Data")!, "example.xlsx");
+  assert.deepEqual(data, example);
+  assert.deepEqual(parseWeights(readCells(file("../examples/weights.txt"), "weights.txt", "Weights")!, "example.xlsx", data), exampleWeights);
 });
 
 test("Text files may use a decimal comma and the Windows code page", () => {
@@ -74,7 +81,7 @@ test("Mistakes in weights restrictions are reported with their place", () => {
 
 test("Files that cannot be read are reported", () => {
   const bytes = (text: string) => new TextEncoder().encode(text);
-  const excel = new Uint8Array(file("../examples/example.xls"));
+  const excel = new Uint8Array(file("reference/example.xls"));
   const onlyData = new Uint8Array(file("reference/stray-cell.xlsx"));
   assert.throws(() => readCells(new Uint8Array(0), "a.xls", "Data"), /file is empty/);
   assert.throws(() => readCells(bytes("%PDF-1.4"), "a.xls", "Data"), /EMS reads Excel files/);
@@ -122,13 +129,13 @@ test("Window analysis and Malmquist plan their periods", () => {
 
 test("Titles follow the manual", () => {
   const [job] = planJobs({ mode: "manual", evaluation: [0], technology: [0] }, 1);
-  assert.equal(resultTitle(example, { ...radialInputCRS, restrictWeights: true }, exampleWeights, job), "example.xls CRS RAD IN WR-example");
+  assert.equal(resultTitle(example, { ...radialInputCRS, restrictWeights: true }, exampleWeights, job), "example.xlsx CRS RAD IN WR-example");
 });
 
 test("The dialog says which restrictions are open", () => {
   assert.equal(describeRestrictions(null), "no restrictions opened");
-  assert.equal(describeRestrictions(exampleWeights), "3 restrictions from example.xls");
-  assert.equal(describeRestrictions({ ...exampleWeights, rowNames: ["1"] }), "1 restriction from example.xls");
+  assert.equal(describeRestrictions(exampleWeights), "3 restrictions from example.xlsx");
+  assert.equal(describeRestrictions({ ...exampleWeights, rowNames: ["1"] }), "1 restriction from example.xlsx");
 });
 
 test("A notice names restrictions that link inputs and outputs", () => {
