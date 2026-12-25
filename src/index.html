@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMS – Efficiency Measurement System</title>
+<link rel="icon" href="/*ICON*/">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="controls">
+    <h1><img src="/*ICON*/" alt="" width="32" height="32"> EMS</h1>
+    <button type="button" id="load-data" title="Ctrl+O">Open data …</button>
+    <button type="button" id="load-weights">Open weights restrictions …</button>
+    <button type="button" id="run" class="primary" title="Ctrl+M">Run model …</button>
+    <button type="button" id="format">Format …</button>
+    <button type="button" id="help">Help</button>
+    <button type="button" id="about">About</button>
+    <button type="button" id="cancel" hidden>Cancel</button>
+    <progress id="progress" max="1" value="0" aria-label="Progress" hidden></progress>
+    <input type="file" id="data-file" accept=".xls,.xlsx,.txt" hidden>
+    <input type="file" id="weights-file" accept=".xls,.xlsx,.txt" hidden>
+  </div>
+  <div id="message" role="status"></div>
+</header>
+<nav id="tabs" aria-label="Tables"></nav>
+<main id="content">
+  <section id="start">
+    <h2>Efficiency Measurement System</h2>
+    <p>Open an Excel or text file, or drop it here. Your data stays on this computer: EMS calculates in your browser and uploads nothing.</p>
+    <p>New to EMS? <button type="button" class="link" data-example>Open the example with 48 DMUs</button></p>
+  </section>
+</main>
+
+<dialog id="run-dialog" aria-labelledby="run-title">
+  <form id="run-form" method="dialog" novalidate>
+    <h2 id="run-title">Run model</h2>
+    <div class="columns">
+      <fieldset>
+        <legend>Structure</legend>
+        <label><input type="radio" name="structure" value="convex" checked> Convex</label>
+        <label><input type="radio" name="structure" value="nonconvex"> Nonconvex (FDH)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Returns to scale</legend>
+        <label><input type="radio" name="returnsToScale" value="CRS" checked> Constant</label>
+        <label><input type="radio" name="returnsToScale" value="VRS"> Variable</label>
+        <label><input type="radio" name="returnsToScale" value="NIRS"> Nonincreasing</label>
+        <label><input type="radio" name="returnsToScale" value="NDRS"> Nondecreasing</label>
+      </fieldset>
+      <fieldset>
+        <legend>Distance</legend>
+        <label><input type="radio" name="distance" value="RAD" checked> Radial</label>
+        <label><input type="radio" name="distance" value="ADD"> Additive</label>
+        <label><input type="radio" name="distance" value="MAXAVG"> maxAverage</label>
+        <label><input type="radio" name="distance" value="MINAVG"> minAverage</label>
+      </fieldset>
+      <fieldset>
+        <legend>Orientation</legend>
+        <label><input type="radio" name="orientation" value="IN" checked> Input</label>
+        <label><input type="radio" name="orientation" value="OUT"> Output</label>
+        <label><input type="radio" name="orientation" value="NON"> Non-oriented</label>
+      </fieldset>
+    </div>
+    <p class="checks">
+      <label><input type="checkbox" name="superefficiency"> Superefficiency</label>
+      <label><input type="checkbox" name="restrictWeights" id="restrict-weights"> Restrict weights <span id="restrictions-source" class="source"></span></label>
+    </p>
+    <details>
+      <summary>Advanced Options: selection of DMUs, window analysis, Malmquist</summary>
+      <div class="columns">
+        <fieldset>
+          <legend>Automatic</legend>
+          <label><input type="radio" name="mode" value="manual" checked> None</label>
+          <label><input type="radio" name="mode" value="window"> Window analysis</label>
+          <label><input type="radio" name="mode" value="malmquist"> Malmquist</label>
+          <label>Periods <input type="number" name="periods" min="1" step="1" value="1"></label>
+          <label>Width <input type="number" name="width" min="1" step="1" value="1"></label>
+        </fieldset>
+        <fieldset>
+          <legend><label for="evaluation">Evaluation</label></legend>
+          <select id="evaluation" multiple size="8"></select>
+          <p><button type="button" data-list="evaluation" value="all">All</button>
+          <button type="button" data-list="evaluation" value="none">Clear</button></p>
+        </fieldset>
+        <fieldset>
+          <legend><label for="technology">Technology</label></legend>
+          <select id="technology" multiple size="8"></select>
+          <p><button type="button" data-list="technology" value="all">All</button>
+          <button type="button" data-list="technology" value="none">Clear</button></p>
+        </fieldset>
+      </div>
+      <p class="hint">Ctrl+click and Shift+click select several DMUs. Window analysis and Malmquist need data sorted by period, with the same DMUs in every period.</p>
+    </details>
+    <p class="buttons">
+      <button value="ok" class="primary">Start</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </p>
+  </form>
+</dialog>
+
+<dialog id="format-dialog" aria-labelledby="format-title">
+  <form id="format-form" method="dialog">
+    <h2 id="format-title">Format</h2>
+    <div class="columns">
+      <fieldset>
+        <legend>Decimals</legend>
+        <label>Score <input type="number" name="score" min="0" max="10" step="1" required></label>
+        <label>Weights <input type="number" name="weights" min="0" max="12" step="1" required></label>
+        <label>Intensities <input type="number" name="intensities" min="0" max="10" step="1" required></label>
+        <label>Slacks <input type="number" name="slacks" min="0" max="10" step="1" required></label>
+      </fieldset>
+      <fieldset>
+        <legend>Display weights</legend>
+        <label><input type="radio" name="weightsAs" value="pure"> Pure weights</label>
+        <label><input type="radio" name="weightsAs" value="virtual"> Virtual inputs/outputs</label>
+      </fieldset>
+    </div>
+    <p class="buttons">
+      <button value="ok" class="primary">OK</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </p>
+  </form>
+</dialog>
+
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <form method="dialog">
+    <h2 id="help-title">Help</h2>
+    <h3>Data</h3>
+    <ul>
+      <li>Excel files need a worksheet named “Data”. Text files (.txt) have tabs between the columns.</li>
+      <li>The first row contains the names of the inputs and outputs, the first column those of the DMUs.</li>
+      <li>Names of inputs contain {I}, names of outputs {O}. Non-discretionary ones have {IN} or {ON} instead.</li>
+      <li><button type="button" class="link" data-example>Open the example with 48 DMUs</button></li>
+    </ul>
+    <h3>Weights restrictions W (p, q) ≥ 0</h3>
+    <ul>
+      <li>Use a worksheet named “Weights”, in the same or another file, or a text file.</li>
+      <li>The first row has the same names as the data. Each further row is one restriction, for example 1 and −1 for p₁ ≥ p₂. Empty cells count as 0.</li>
+    </ul>
+    <h3>Results</h3>
+    <ul>
+      <li>{W} weights, {V} virtual inputs and outputs, {S} slacks, {F} factors of the average measures.</li>
+      <li>{X} marks a DMU that is not part of the technology.</li>
+      <li>A score “big” means that the DMU remains efficient however much its inputs or outputs worsen, or that it lies outside the technology. Its weights show why: with them the DMU is ahead of every other DMU of the technology. They are scaled so that its weighted outputs sum to 1, or its weighted inputs if all weighted outputs are 0.</li>
+      <li>A score “–” is undefined. This happens if a DMU has no positive input or output that could improve, or if weights restrictions contradict each other.</li>
+      <li>The status “solver failed” means that the DMU may have a score, but the solver could not compute it for numerical reasons. The other DMUs are not affected. To check the problem, click the DMU and then “Solver log …” below the table. There you can also save the LP as a file.</li>
+      <li>Click a column title to sort. Click rows to select them, then copy them with Ctrl+C.</li>
+    </ul>
+    <p class="buttons"><button class="primary">Close</button></p>
+  </form>
+</dialog>
+
+<dialog id="diagnosis-dialog" aria-labelledby="diagnosis-title">
+  <form method="dialog">
+    <h2 id="diagnosis-title"></h2>
+    <p>Technical details of the calculation, for checking solver problems. The DMU was computed again. This is the log of the solver HiGHS. A rare failure may not appear a second time.</p>
+    <pre id="diagnosis-log" class="log" tabindex="0"></pre>
+    <p class="hint">An LP file can be solved with other solvers. If the solver failed, attach the log and the LP to a bug report.</p>
+    <p class="buttons"><span id="diagnosis-files" class="toolbar"></span> <button class="primary">Close</button></p>
+  </form>
+</dialog>
+
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <form method="dialog">
+    <h2 id="about-title">About EMS</h2>
+    <p>Efficiency Measurement System<br>Version 2.0.0<br>Copyright © 2026 Holger Scheel</p>
+    <p>EMS is open source software under the MIT license. It uses HiGHS to solve linear programs and SheetJS to read and write Excel files.</p>
+    <p>EMS 2.0 was developed with the help of Claude (Anthropic).</p>
+    <h3 id="licenses-title">Licenses</h3>
+    <pre class="licenses" tabindex="0" aria-labelledby="licenses-title">/*LICENSES*/</pre>
+    <p class="buttons"><button class="primary">Close</button></p>
+  </form>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

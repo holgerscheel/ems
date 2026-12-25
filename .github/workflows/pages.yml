@@ -1,0 +1,31 @@
+# Puts the ems.html of a new release online at https://holgerscheel.github.io/ems/
+name: Publish on GitHub Pages
+
+on:
+  release:
+    types: [released]  # not for pre-releases
+
+permissions:
+  contents: read   # to download the file from the release
+  pages: write     # to publish it
+  id-token: write  # to prove to GitHub Pages that this workflow publishes it
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download ems.html from the release
+        run: |
+          mkdir site
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern ems.html --output site/index.html
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

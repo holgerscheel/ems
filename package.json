@@ -1,0 +1,28 @@
+{
+  "name": "ems",
+  "version": "2.0.0",
+  "description": "Efficiency Measurement System: data envelopment analysis in the browser",
+  "homepage": "https://github.com/holgerscheel/ems",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holgerscheel/ems.git"
+  },
+  "bugs": "https://github.com/holgerscheel/ems/issues",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "highs": "1.16.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^7.0.0"
+  }
+}

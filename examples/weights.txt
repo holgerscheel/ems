@@ -1,0 +1,4 @@
+	Cost {I}	stuff {I}	clients {I}	revenue {O}	satisfaction  {O}
+MRS1	1	-1	0	0	0
+MRS2a	0	0	0	1	-0.3
+MRS2b	0	0	0	-1	3
