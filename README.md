@@ -31,8 +31,22 @@ npm test         # takes about half a minute
 | `src/data` | reading data and weights restrictions |
 | `src/ui`, `src/main.ts` | user interface |
 | `examples` | sample data and weights restrictions |
+| `handbook` | the handbook: LaTeX source, pictures and the finished `ems-manual.pdf` |
 
 `models`, `lp`, `data` and most of `dea` do not need a browser and also run in Node.js.
+
+## Building the handbook
+
+The PDF is part of the repository. After a change to `ems-manual.tex` or a picture, build it again
+and commit it too. This needs a LaTeX distribution with KOMA-Script, for example TeX Live. Run
+LaTeX three times, so that the table of contents and the references are correct:
+
+```
+cd handbook
+pdflatex ems-manual.tex
+pdflatex ems-manual.tex
+pdflatex ems-manual.tex
+```
 
 ## Adding a model
 

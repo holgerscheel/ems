@@ -1,0 +1,736 @@
+% EMS User's Manual. Build with: pdflatex ems-manual.tex (twice)
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,microtype,graphicx}
+\usepackage[margin=2.7cm,headsep=6mm]{geometry}
+\usepackage[automark,headsepline]{scrlayer-scrpage}
+\usepackage[hidelinks,pdftitle={EMS: Efficiency Measurement System User's Manual},
+  pdfauthor={Holger Scheel}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.1}
+
+% Version of the program that this manual describes
+\newcommand{\version}{2.0}
+\newcommand{\emsurl}{https://www.holger-scheel.de/ems/}
+
+% Notation of the EMS 1.3 manual: p, q weights; s, t slacks; DMU k is evaluated.
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\Xk}{X^k}
+\newcommand{\Yk}{Y^k}
+\newcommand{\Wp}{W^{p}}          % columns of W that belong to the inputs
+\newcommand{\Wq}{W^{q}}          % columns of W that belong to the outputs
+\newcommand{\D}{\mathrm{D}}      % discretionary factors
+\newcommand{\N}{\mathrm{N}}      % non-discretionary factors
+\newcommand{\st}{\text{s.\,t.}}
+\newcommand{\ui}[1]{\texttt{#1}} % text of the user interface
+\newcommand{\ctrl}[1]{\texttt{\textsl{Ctrl}+#1}} % keyboard shortcut
+\newcommand{\mk}[1]{\texttt{\{#1\}}} % markers such as {I}
+\newcommand{\LP}[2]{$\begin{aligned}[t]#1\\ \st\ &#2\end{aligned}$}
+
+% Layout of the EMS 1.3 manual: running title with a line, framed keywords at the left margin
+\clearpairofpagestyles
+\chead{\headmark}
+\cfoot*{\pagemark}
+\pagestyle{scrheadings}
+\setkomafont{pageheadfoot}{\normalfont\itshape}
+\setkomafont{pagenumber}{\normalfont}
+\setkomafont{descriptionlabel}{\normalfont\ttfamily\bfseries}
+\setlength{\fboxsep}{2pt}
+% keyword that also appears in the table of contents
+\newcommand{\tockeyword}[1]{\par\phantomsection\addcontentsline{toc}{subsubsection}{\texttt{#1}}\keywords{#1}}
+\newcommand{\keywords}[1]{\par\addvspace{10pt}\noindent\hspace*{-6mm}% use \\ between the keywords
+  \fbox{\footnotesize\ttfamily\renewcommand{\arraystretch}{1}\begin{tabular}{@{\,}l@{\,}}#1\end{tabular}}%
+  \par\nobreak\vspace{3pt}}
+
+\title{EMS: Efficiency Measurement System\\[4pt]\Large User's Manual}
+\author{Holger Scheel}
+\date{Version \version\\ 2026}
+
+\begin{document}
+\maketitle
+\enlargethispage{2\baselineskip}
+\RedeclareSectionCommand[tocbeforeskip=5pt]{section}
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+\section{Introduction}
+
+Efficiency Measurement System (EMS) is free software that computes Data Envelopment Analysis (DEA)
+efficiency measures. This manual describes how to use EMS and states the models that it solves. It is
+not an introduction to DEA. For that, see for example Cooper, Seiford and Tone (2007).
+
+EMS is a single file, \texttt{ems.html}. It opens in a current web browser on Windows, Mac and Linux
+and needs no installation. EMS uses the browser only as its user interface: all calculations run on
+your own computer, and your data are not uploaded. The downloaded file also works without an internet
+connection. Downloads and news are on the EMS homepage:
+\begin{center}\url{\emsurl}\end{center}
+
+\textbf{How to cite.} Scheel, Holger (2026), \emph{EMS: Efficiency Measurement System User's Manual},
+Version \version, \url{\emsurl}
+
+\section{Preparing the input output data}\label{sec:data}
+
+\keywords{Data\\ \mk{I}\\ \mk{O}}
+EMS reads Excel files (\texttt{.xlsx}, \texttt{.xls}) and text files (\texttt{.txt}).
+
+\begin{itemize}
+\item In an Excel file, the data must be in a worksheet named \ui{Data}. In a text file, the columns are
+  separated by tabs.
+\item The first row contains the names of the inputs and outputs.
+\item The first column contains the names of the DMUs.
+\item Each input or output name contains one of these markers:
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & Discretionary & Non-discretionary\\
+\midrule
+Input  & \mk{I} & \mk{IN}\\
+Output & \mk{O} & \mk{ON}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.8\linewidth]{sheet-data.png}
+\caption{Input output data in Excel (here with decimal commas): the beginning of the example with 48 DMUs}
+\end{figure}
+
+Every DMU needs a number for every input and output. EMS reports a missing or invalid value with its
+row and column. In text cells and text files, the decimal separator can be a point or a comma. Do not
+group digits (write 1000, not 1,000: the latter is read as~1). Zeros are allowed. EMS also calculates
+with negative values, but it shows a warning, because the interpretation of the results may change.
+
+\keywords{\mk{IN}\\ \mk{ON}}
+\textbf{Non-discretionary factors} are inputs and outputs that the DMUs cannot control. EMS keeps their
+values fixed: the distance to the frontier is measured only in the discretionary inputs and outputs. EMS
+uses the idea of Banker and Morey (1986). For an overview, see Staat (1999).
+
+\section{Preparing weights restrictions}\label{sec:weights}
+
+Weights restrictions have the form $W(p,q)\ge 0$, where $p$ is the vector of input weights and $q$ the
+vector of output weights (shadow prices). This covers ``cone ratio'' and ``assurance region''
+constraints.
+
+\textbf{Example.} With 3 inputs and 2 outputs, the restriction $p_1\ge p_2$ is the row
+$(1,-1,0,0,0)$ of $W$. The bounds $0.3\le q_1/q_2\le 3$ become the two restrictions
+$q_1-0.3\,q_2\ge 0$ and $-q_1+3\,q_2\ge 0$. Together:
+\[
+W=\begin{pmatrix}1&-1&0&0&0\\ 0&0&0&1&-0.3\\ 0&0&0&-1&3\end{pmatrix}
+\]
+
+\keywords{Weights}
+\begin{itemize}
+\item In an Excel file, $W$ must be in a worksheet named \ui{Weights}. It can be in the same file as the
+  data or in another one. In a text file, the columns are separated by tabs.
+\item The first row contains the same input and output names as the data, including the markers. The order
+  of the columns may differ. EMS compares the names exactly, including upper and lower case and spaces
+  within a name. If a name is missing, unknown or repeated, EMS does not open the restrictions and names the
+  column.
+\item The first column contains a name for each restriction. Each further row is one restriction.
+\item Empty cells count as 0.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.75\linewidth]{sheet-weights.png}
+\caption{The restrictions of the example in Excel: \ui{MRS1} is $p_1\ge p_2$, \ui{MRS2a} and \ui{MRS2b} are the
+two bounds}
+\end{figure}
+
+The restrictions apply to the weights in the units of your data. If you change the unit of an input
+or output, you also have to change its column in $W$.
+
+\textbf{Restrictions that link inputs and outputs.} A restriction can have coefficients for both inputs
+and outputs (``assurance region type II'', AR~II). EMS adds it to the linear programs like any other
+restriction. This breaks the link between the score and the original output/input ratio, so
+efficiency scores may be misstated. EMS shows a warning when you open such restrictions.
+
+For an overview of weights restrictions, see Allen et al.\ (1997).
+
+\section{Running EMS}
+
+\subsection{Opening files}
+
+\keywords{Open data (\textsl{Ctrl}+O)}
+Double-click \texttt{ems.html}. Then click \ui{Open data} (\ctrl{O}) or drop the file on the page.
+To try EMS without own data, click \ui{Open the example with 48 DMUs}.
+
+EMS shows the data in a table. To change them, edit and save the file in your spreadsheet or text
+editor and open it in EMS again. Opening data closes the results of the previous data.
+
+\keywords{Open weights restrictions}
+If an Excel file also has a worksheet \ui{Weights}, EMS opens it together with the data. To open weights
+restrictions from another file, click \ui{Open weights restrictions}.
+
+\subsection{Choosing a model}\label{sec:run}
+
+\keywords{Run model (\textsl{Ctrl}+M)}
+Click \ui{Run model} (\ctrl{M}), choose the model and click \ui{Start}. On a Mac, use the \texttt{\textsl{Cmd}} key instead of
+\texttt{\textsl{Ctrl}}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.72\linewidth]{run-dialog.png}
+\caption{The dialog \ui{Run model}}
+\end{figure}
+
+\begin{description}
+\item[Structure:] convex or nonconvex (FDH) technology, see Section~\ref{sec:technology}.
+\item[Returns to scale:] constant, variable, nonincreasing or nondecreasing (convex technology only).
+\item[Distance:] radial, additive, maxAverage or minAverage, see
+  Section~\ref{sec:distance}.
+\item[Orientation:] An input-oriented measure quantifies the input reduction that is necessary to become
+  efficient while the outputs are held constant. An output-oriented measure quantifies the necessary
+  output expansion while the inputs are held constant. A non-oriented measure considers improvements of
+  inputs and outputs at the same time.
+\item[Superefficiency:] excludes the DMU under evaluation from the technology (radial distance only). The
+  score of an efficient DMU can be interpreted as the buffer that it has before it becomes inefficient, see
+  Section~\ref{sec:super}.
+\item[Restrict weights:] uses the weights restrictions that are open (convex technology only). The box
+  is checked automatically when you open restrictions.
+\end{description}
+
+EMS switches off choices that do not go together.
+
+\subsection{Selecting DMUs}\label{sec:select}
+
+\keywords{Evaluation\\ Technology}
+The part \ui{Advanced Options} of the dialog contains two lists. \ui{Evaluation} selects the DMUs that get a
+score. \ui{Technology} selects the DMUs that build the technology. \ctrl{click} and \texttt{\textsl{Shift}+click} select
+several DMUs. This allows you to compute program efficiency, for example: compare the DMUs of one
+program with a technology built by the DMUs of another.
+
+Window analysis and Malmquist make these selections automatically, see Section~\ref{sec:panel}.
+
+\section{Models}\label{sec:models}
+
+\subsection{Notation}
+
+\begin{tabular}{@{}lp{0.76\linewidth}@{}}
+\toprule
+$X^l,\ Y^l$ & inputs $X^l_1,\dots,X^l_m$ and outputs $Y^l_1,\dots,Y^l_n$ of DMU $l$\\
+$k$ & the DMU under evaluation\\
+$L$ & the DMUs that build the technology\\
+$\lambda_l$ & intensities (``lambdas'')\\
+$s_i,\ t_j$ & slacks of the inputs and outputs\\
+$p_i,\ q_j$ & weights (shadow prices) of the inputs and outputs\\
+$\D$, $\N$ & discretionary factors (\mk{I}, \mk{O}) and non-discretionary factors (\mk{IN}, \mk{ON})\\
+$W=(\Wp,\Wq)$ & weights restrictions $W(p,q)\ge 0$, one row $h$ per restriction\\
+\bottomrule
+\end{tabular}
+
+An index $\D$ or $\N$ selects a part of a vector. For example, $p_\D\cdot X^k_\D$ is the sum of
+$p_iX^k_i$ over all discretionary inputs $i$.
+
+\subsection{Technology}\label{sec:technology}
+
+\tockeyword{Convex}
+A pair $(X,Y)$ belongs to the convex technology $\T$ if there are $\lambda,\mu,s,t\ge 0$ with
+\begin{align}
+\sum_{l\in L}\lambda_l X^l_i+\sum_h \mu_h \Wp_{hi}+s_i &= X_i, & i&=1,\dots,m, \label{in}\\
+\sum_{l\in L}\lambda_l Y^l_j-\sum_h \mu_h \Wq_{hj}-t_j &= Y_j, & j&=1,\dots,n, \label{out}
+\end{align}
+and the condition for the chosen returns to scale:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Returns to scale & Condition in $\T$ & Variable $u$ in the multiplier form\\
+\midrule
+constant (CRS)       & none                      & $u=0$\\
+variable (VRS)       & $\sum_l\lambda_l=1$       & $u$ free\\
+nonincreasing (NIRS) & $\sum_l\lambda_l\le 1$    & $u\le 0$\\
+nondecreasing (NDRS) & $\sum_l\lambda_l\ge 1$    & $u\ge 0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\keywords{Restrict weights}
+The variables $\mu_h$ occur only if \ui{Restrict weights} is checked. Otherwise the sums over $h$
+are dropped. Each restriction allows the technology the trade-off that it describes, see
+Podinovski (2004).
+
+\tockeyword{Nonconvex}
+The free disposal hull (FDH) uses only observed DMUs as benchmarks, without combining them:
+\[
+\T=\{(X,Y)\mid X^l\le X\text{ and }Y^l\ge Y\text{ for some } l\in L\}.
+\]
+See Deprins, Simar and Tulkens (1984). No linear program is needed. EMS tries each DMU $l\in L$ as the
+only benchmark and takes the best one. For positive data, the distances of Section~\ref{sec:distance} are:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Distance & Score & DMUs $l$ that are tried\\
+\midrule
+Radial, input & $\displaystyle\min_l\max_{i\in\D}X^l_i/X^k_i$ & $X^l_\N\le X^k_\N,\ Y^l\ge\Yk$\\
+Radial, output & $\displaystyle\max_l\min_{j\in\D}Y^l_j/Y^k_j$ & $X^l\le\Xk,\ Y^l_\N\ge Y^k_\N$\\
+Radial, non-oriented & $\displaystyle\max_l\min_{i,j\in\D}\{1-X^l_i/X^k_i,\ Y^l_j/Y^k_j-1\}$ &
+  $X^l_\N\le X^k_\N,\ Y^l_\N\ge Y^k_\N$\\
+maxAverage & best average of the factors & $X^l\le\Xk,\ Y^l\ge\Yk$\\
+Additive & largest sum of $X^k_i-X^l_i$ and $Y^l_j-Y^k_j$ & $X^l\le\Xk,\ Y^l\ge\Yk$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Sums and averages run over the same factors as in Section~\ref{sec:distance}. If
+several DMUs give the same score, EMS lists all of them as benchmarks and shows the slacks for the one with the
+largest sum of slacks. Returns to scale, weights restrictions and minAverage are not available for FDH.
+
+\subsection{Distance}\label{sec:distance}
+
+A distance measures how far a DMU is from the efficient frontier, that is, its potential for improvement. Three
+of the four distances express improvements relative to the current values of the DMU, in percent. This makes
+inputs and outputs with different units comparable. They answer different questions:
+
+\begin{itemize}
+\item \textbf{Radial:} By how much can all inputs and outputs be improved simultaneously, by the same proportion?
+\item \textbf{maxAverage:} By how much can the inputs and outputs be improved on average at most?
+\item \textbf{minAverage:} By how much must the inputs and outputs be improved on average at least to become weakly
+  efficient?
+\end{itemize}
+
+The last two differ because there is not just one distance between a point and the frontier, but a largest and a
+smallest one. The largest shows the full potential for improvement, which is of interest to a central
+management, for example. The smallest shows the least effort with which the DMU itself can reach the frontier.
+
+The fourth distance, \textbf{additive}, measures improvements in absolute values instead.
+
+The oriented versions ask the same questions for the inputs only or for the outputs only. Non-discretionary
+factors are never improved. For a more detailed overview of efficiency measures, see Scheel (2000).
+
+For the convex technology, every model has two forms. The \emph{envelopment form} is the one that EMS solves.
+The \emph{multiplier form} is its dual and shows the meaning of the weights $p$ and $q$, which
+are also called multipliers. Both give the same
+score. All multiplier forms share the constraints
+\begin{equation}
+q\cdot Y^l-p\cdot X^l+u\le 0\quad (l\in L),\qquad W(p,q)\ge 0,\qquad p,q\ge 0, \tag{W}\label{w}
+\end{equation}
+with $u$ as in the table of Section~\ref{sec:technology}. EMS reports $p$ and $q$, but not $u$.
+
+\tockeyword{Radial}
+The radial (Debreu-Farrell) distance changes all discretionary factors by the same proportion. See Farrell
+(1957). Without further options, the input- and output-oriented versions are the CCR model of Charnes, Cooper and
+Rhodes (1978) for constant returns to scale, and the BCC model of Banker, Charnes and Cooper (1984) for
+variable returns to scale.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5em}}l@{\hspace{2.5em}}l@{}}
+\toprule
+ & Envelopment form & Multiplier form\\
+\midrule
+Input &
+\LP{\min\ &\theta}{\bigl((\theta X^k_\D,X^k_\N),\,\Yk\bigr)\in \T} &
+\LP{\max\ &q\cdot\Yk-p_\N\cdot X^k_\N+u}{p_\D\cdot X^k_\D=1,\ \eqref{w}}\\[32pt]
+Output &
+\LP{\max\ &\varphi}{\bigl(\Xk,\,(\varphi Y^k_\D,Y^k_\N)\bigr)\in \T} &
+\LP{\min\ &p\cdot\Xk-q_\N\cdot Y^k_\N-u}{q_\D\cdot Y^k_\D=1,\ \eqref{w}}\\[32pt]
+Non-oriented &
+\LP{\max\ &\theta}{\bigl(((1-\theta)X^k_\D,X^k_\N),\\[-3pt]&\ \,((1+\theta)Y^k_\D,Y^k_\N)\bigr)\in \T} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{p_\D\cdot X^k_\D+q_\D\cdot Y^k_\D=1,\ \eqref{w}}\\[34pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+The radial score is invariant with respect to units of measurement. A DMU with score 100\,\% (input,
+output) or 0\,\% (non-oriented) lies on the frontier, but single inputs or outputs may still have slacks.
+
+\tockeyword{maxAverage}
+The maxAverage distance is the largest average of relative improvements that is
+\emph{possible} within the technology $\T$. In contrast to the radial distance, which
+looks for one common improvement, the improvement can differ from factor to factor. The input-oriented version improves only the inputs and holds the outputs constant. For
+example, if there is a point in the technology $\T$ that has the same outputs, but only 90\,\% of the current level of input~1
+and 70\,\% of input~2, then the average is 80\,\%. The maxAverage distance looks for
+the point where this average is minimal, that is, where the average distance to the current level is maximal. The input-oriented version is also known as F\"are-Lovell or Russell measure, see F\"are and Lovell
+(1978). For positive data, it is also the input-oriented slacks-based measure (SBM), based on Tone (2001). Tone's non-oriented SBM is a ratio and differs from the non-oriented maxAverage. The output-oriented version improves only the outputs, and the non-oriented version improves both.
+
+Let $I$ be the set of discretionary inputs and $J$ the set of discretionary outputs with a positive value for
+DMU~$k$. All other inputs and outputs keep their values: $X_i=X^k_i$ for $i\notin I$ and $Y_j=Y^k_j$ for $j\notin J$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.2em}}l@{\hspace{1.8em}}l@{}}
+\toprule
+ & Envelopment form & Multiplier form\\
+\midrule
+Input &
+\LP{\min\ &\tfrac{1}{|I|}\textstyle\sum_{i\in I}\theta_i}{(X,\Yk)\in\T,\\ &X_i=\theta_iX^k_i,\ \theta_i\le1\ (i\in I)} &
+\LP{\max\ &1-(p\cdot\Xk-q\cdot\Yk-u)}{p_iX^k_i\ge\tfrac{1}{|I|}\ (i\in I),\ \eqref{w}}\\[52pt]
+Output &
+\LP{\max\ &\tfrac{1}{|J|}\textstyle\sum_{j\in J}\varphi_j}{(\Xk,Y)\in\T,\\ &Y_j=\varphi_jY^k_j,\ \varphi_j\ge1\ (j\in J)} &
+\LP{\min\ &1+(p\cdot\Xk-q\cdot\Yk-u)}{q_jY^k_j\ge\tfrac{1}{|J|}\ (j\in J),\ \eqref{w}}\\[52pt]
+Non-oriented &
+\LP{\max\ &\tfrac{1}{|I|+|J|}\bigl(\textstyle\sum_{i\in I}\theta_i+\sum_{j\in J}\varphi_j\bigr)}{(X,Y)\in\T,\\
+  &X_i=(1-\theta_i)X^k_i,\ \theta_i\ge0\ (i\in I),\\ &Y_j=(1+\varphi_j)Y^k_j,\ \varphi_j\ge0\ (j\in J)} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{p_iX^k_i\ge\tfrac{1}{|I|+|J|}\ (i\in I),\\
+  &q_jY^k_j\ge\tfrac{1}{|I|+|J|}\ (j\in J),\ \eqref{w}}\\[68pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+EMS shows the $\theta_i$ and $\varphi_j$ as factors \mk{F}, written as decimal numbers (0.9 for 90\,\%). An efficient DMU has the score 100\,\% (input, output) or 0\,\%
+(non-oriented).
+
+\tockeyword{minAverage}
+The minAverage distance is the smallest average of relative improvements that is \emph{necessary} to become weakly
+efficient, that is, to reach the boundary of $\T$. A DMU on the boundary needs only an arbitrarily small
+further improvement to become efficient. The measure is based on ideas in Charnes, Rousseau and Semple
+(1996). See also Briec (1999).
+
+The cheapest way to the boundary is to improve a single factor. EMS therefore solves one linear program for
+each discretionary input and output with a positive value, whatever the orientation. It shows
+how far this factor $f$ alone can improve:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5em}}l@{\hspace{2.5em}}l@{}}
+\toprule
+ & Envelopment form & Multiplier form\\
+\midrule
+Input $f$ &
+\LP{\max\ &\delta_f}{(X,\Yk)\in\T,\ \delta_f\ge0,\\ &X_f=(1-\delta_f)X^k_f,\\ &X_i=X^k_i\ (i\ne f)} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{p_fX^k_f\ge1,\ \eqref{w}}\\[66pt]
+Output $f$ &
+\LP{\max\ &\delta_f}{(\Xk,Y)\in\T,\ \delta_f\ge0,\\ &Y_f=(1+\delta_f)Y^k_f,\\ &Y_j=Y^k_j\ (j\ne f)} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{q_fY^k_f\ge1,\ \eqref{w}}\\[66pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+If any $\delta_f$ is 0, the DMU is on the boundary already, and its average improvement is $g=0$. Otherwise, only the
+factors of the chosen orientation count, and the one with the smallest $\delta_f$ is improved:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+\toprule
+ & Average improvement & Score\\
+\midrule
+Input & $g=\tfrac{1}{|I|}\min_{f\in I}\delta_f$ & $1-g$\\
+Output & $g=\tfrac{1}{|J|}\min_{f\in J}\delta_f$ & $1+g$\\
+Non-oriented & $g=\tfrac{1}{|I|+|J|}\min_{f\in I\cup J}\delta_f$ & $g$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+EMS shows the factors \mk{F} as for maxAverage. Only the factor with the smallest $\delta_f$ differs from 100\,\% (or from
+0\,\% if non-oriented). Weights, benchmarks and slacks belong to the linear program of this factor.
+
+\tockeyword{Additive}
+The additive distance takes a different approach: it measures improvements in absolute values, not relative to
+the current values. It follows directly from the definition of efficiency. A DMU is efficient if no input can be
+reduced and no output increased without worsening another input or output. The additive distance is the largest
+possible sum of all input reductions and output increases, so for an efficient DMU it is 0. See Charnes et al.\
+(1985b).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5em}}l@{\hspace{2.5em}}l@{}}
+\toprule
+ & Envelopment form & Multiplier form\\
+\midrule
+Input &
+\LP{\max\ &\textstyle\sum_{i\in\D}s_i}{(\Xk-s,\Yk)\in\T,\ s\ge0} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{p_i\ge 1\ (i\in\D),\ \eqref{w}}\\[32pt]
+Output &
+\LP{\max\ &\textstyle\sum_{j\in\D}t_j}{(\Xk,\Yk+t)\in\T,\ t\ge0} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{q_j\ge 1\ (j\in\D),\ \eqref{w}}\\[32pt]
+Non-oriented &
+\LP{\max\ &\textstyle\sum_{i\in\D}s_i+\sum_{j\in\D}t_j}{(\Xk-s,\Yk+t)\in\T,\ s,t\ge0} &
+\LP{\min\ &p\cdot\Xk-q\cdot\Yk-u}{p_i\ge 1,\ q_j\ge 1\ (i,j\in\D),\ \eqref{w}}\\[32pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here $s_i=0$ and $t_j=0$ for non-discretionary factors. The non-oriented score is 0 exactly if the DMU is efficient with
+respect to its discretionary factors. The input-oriented score considers the inputs only, so a DMU with score 0
+can still have output slacks, and vice versa.
+
+Unlike the average distances, the additive distance also counts improvements of outputs with the value 0, for which a
+relative improvement is not defined. Its drawback is that the score is not a percentage but a sum in the units of
+your data, so it depends on the units of measurement. If you want to weight the improvements, multiply each input and
+output by its weight in the data file.
+
+\subsection{Slacks and status}\label{sec:slacks}
+
+The score alone does not always show whether single inputs or outputs can still be improved. For the convex
+technology, EMS therefore solves a second linear program. It holds the score fixed and maximizes
+\begin{equation*}
+\sum_{i\in\D} s_i/\bar X_i+\sum_{j\in\D} t_j/\bar Y_j ,
+\end{equation*}
+where $\bar X_i$ and $\bar Y_j$ are the column means of the data (of the absolute values, if some are
+negative). The result of this step therefore does not depend on the units of measurement. Which slacks
+can remain depends on the distance:
+
+\begin{itemize}
+\item \textbf{Radial and minAverage:} slacks in all discretionary inputs and outputs.
+\item \textbf{maxAverage:} only slacks that the average does not cover. These are slacks of the outputs for the input
+  orientation, slacks of the inputs for the output orientation, and slacks of outputs with the value~0.
+\item \textbf{Additive:} the score itself is the sum of the slacks. The second step only adds the outputs for the input
+  orientation and the inputs for the output orientation. The non-oriented version does not need it.
+\end{itemize}
+
+For FDH, EMS computes the slacks directly from the benchmark, see Section~\ref{sec:technology}. The status combines score and
+slacks. It applies to all distances:
+
+\begin{center}
+\begin{tabular}{lp{0.68\linewidth}}
+\toprule
+Status & Meaning\\
+\midrule
+efficient & The score shows no possible improvement, and there are no discretionary slacks.\\
+weakly efficient & The score shows no possible improvement, but a discretionary input or output has a slack.\\
+inefficient & The score shows a possible improvement.\\
+undefined & There is no score by definition, see Section~\ref{sec:table}.\\
+solver failed & There may be a score, but the solver could not compute it for numerical reasons.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Superefficiency}\label{sec:super}
+
+For superefficiency, DMU $k$ is removed from $L$. The radial models (Section~\ref{sec:distance}, for
+FDH Section~\ref{sec:technology}) are otherwise unchanged. For an inefficient DMU, the score stays the same. For an efficient
+DMU, the score shows how far its inputs or outputs can worsen proportionally while it remains efficient: it is
+above 100\,\% for the input orientation, below 100\,\% for the output orientation and negative for the
+non-oriented version. See Andersen and Petersen (1993).
+
+\keywords{big}
+If the envelopment form has no solution, the score is \ui{big}: the DMU remains efficient however
+much its inputs or outputs worsen.
+
+\section{Panel data: window analysis and Malmquist indices}\label{sec:panel}
+
+Both need data sorted by period, with the same DMUs in the same order in every period:
+
+\begin{center}
+\begin{tabular}{l}
+DMU 1 T0\\ DMU 2 T0\\ \dots\\ DMU $n$ T0\\ DMU 1 T1\\ \dots\\ DMU $n$ T1\\ \dots
+\end{tabular}
+\end{center}
+
+Enter the number of \ui{Periods} under \ui{Advanced Options}. EMS adds one result for each window or each pair of
+periods.
+
+\keywords{Window analysis}
+The \ui{Width} is the number of consecutive periods in a window. The DMUs of
+each window are evaluated against the technology built by the same window. With $\tau$ periods and
+width $w$, there are $\tau-w+1$ windows. See Charnes et al.\ (1985a).
+
+\keywords{Malmquist}
+EMS evaluates the DMUs of each period $t$ against the technology of period $t+1$. This
+result is called \ui{E(t)-T(t+1)}. The Malmquist index combines it with three other scores. Let
+$D^{a}(b)$ be the score of a DMU with its data from period $b$ against the technology of period $a$,
+for the radial input-oriented model. For the output orientation, use the inverse of the score. The index is
+\[
+M=\sqrt{\frac{D^{t}(t+1)}{D^{t}(t)}\cdot\frac{D^{t+1}(t+1)}{D^{t+1}(t)}}\,,
+\]
+and a value above 1 means an improvement. See F\"are et al.\ (1994). You get the scores as follows:
+
+\begin{center}
+\begin{tabular}{lp{0.62\linewidth}}
+\toprule
+Scores & Run\\
+\midrule
+$D^{t}(t)$ and $D^{t+1}(t+1)$ & \ui{Window analysis} with width 1\\
+$D^{t+1}(t)$ & \ui{Malmquist}\\
+$D^{t}(t+1)$ & no automatic run: under \ui{Evaluation}, select period $t+1$, under \ui{Technology}, period $t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last step, the formula itself, is left to your spreadsheet. The worksheet \ui{Malmquist} in
+\texttt{example.xlsx} shows a complete calculation. You find this file in the folder \texttt{examples} at
+\url{https://github.com/holgerscheel/ems}.
+
+\section{Results}
+
+\subsection{The result table}\label{sec:table}
+
+Each run adds a tab with a result table. Its title names the model. For example,
+\ui{example.xlsx CRS RAD IN WR-example} stands for the data file \texttt{example.xlsx}, constant returns to
+scale, radial distance, input orientation and the weights restrictions from the file \texttt{example}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{results.png}
+\caption{A result table. Efficient DMUs are highlighted. Here the table is sorted by score and shows
+weights \mk{W}. Virtual inputs and outputs \mk{V} appear instead if they are chosen under \ui{Format}.}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.21\linewidth}p{0.71\linewidth}}
+\toprule
+Column & Content\\
+\midrule
+\ui{DMU} & Name of the DMU. \mk{X} marks a DMU that is not part of the technology. A DMU without a score
+  is only part of the technology.\\
+\ui{Score} & Score as defined in Section~\ref{sec:models}\\
+\ui{Status} & See Section~\ref{sec:slacks}\\
+\ui{Benchmarks} & For DMUs that are not efficient: the reference DMUs, with their intensities
+  $\lambda_l$ in brackets (convex technology)\\
+\ui{Benchmark for} & Number of other DMUs that have this DMU as a benchmark\\
+\mk{W} or \mk{V} & Weights $p_i$, $q_j$, or virtual inputs and outputs $p_iX^k_i$, $q_jY^k_j$, as chosen under
+  \ui{Format} (convex technology)\\
+\mk{F} & Factors of maxAverage and minAverage\\
+\mk{S} & Slacks that remain after the measured improvement, in the units of your data\\
+\ui{Dominated by}, \ui{Dominating} & FDH only: number and names of the DMUs that dominate this DMU or are
+  dominated by it\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Some entries need an explanation:
+
+\begin{description}
+\item[big:] The DMU remains efficient however much its inputs or outputs worsen, or it lies outside
+  a technology that it does not belong to, so that no change measured by the model leads into it. In the
+  convex case, the weights show why: with them the DMU is ahead of every DMU of the technology. They are
+  scaled so that the weighted outputs of the DMU sum to 1, or its weighted inputs if all weighted outputs
+  are 0.
+\item[\normalfont\sffamily\bfseries Scores beyond efficient:] Without superefficiency, a DMU with the mark \mk{X} can still be better than
+  100\,\%, because the technology does not contain it.
+\item[\normalfont\sffamily\bfseries A dash (--):] There is no value. A score is undefined if the DMU has no positive input or output that
+  could improve, or if weights restrictions contradict each other.
+\end{description}
+
+Optimal weights and benchmarks need not be unique. Another solver can show different ones for the
+same score.
+
+\subsection{Working with tables}
+
+\begin{itemize}
+\item \textbf{Sort and filter:} Click a column title to sort. The search field filters by DMU, status or
+  benchmark.
+\item \textbf{Copy:} Click rows to select them, then press \ctrl{C} or click \ui{Copy selection}. Without a
+  selection, \ui{Copy all} copies all visible rows. Paste them into your spreadsheet.
+\item \textbf{Save:} \ui{Save as Excel} saves the whole table with unrounded numbers. \ui{Save as text}
+  saves the numbers as shown, and only the selected or visible rows.
+\item \textbf{Compare:} \ui{Open in window} shows a table in a window of its own. Your browser may ask you
+  to allow pop-ups.
+\item \textbf{Format:} The button \ui{Format} sets the number of decimals and switches between pure
+  weights \mk{W} and virtual inputs and outputs \mk{V}.
+\end{itemize}
+
+Results are not kept when you close or reload the page. Save them first.
+
+\subsection{If the solver fails}
+
+\keywords{Solver log}
+In rare cases, the solver cannot compute a DMU for numerical reasons. Its status is then \ui{solver
+failed}. The other DMUs are not affected. Click the DMU and then \ui{Solver log} below the table to see
+the technical details. There you can also save the log and the linear program as files. The linear program can be solved
+with another solver.
+
+To report the problem, send both files to \href{mailto:ems@holger-scheel.de}{\texttt{ems@holger-scheel.de}}. The linear
+program contains numbers from your data, so check first whether you may share them.
+
+\section{Differences from EMS 1.3}
+
+The models are those of EMS 1.3. Some results can differ from the old program:
+
+\begin{itemize}
+\item \textbf{maxAverage and minAverage, input and output orientation:} The average runs over the measured
+  side only, as the manual of EMS 1.3 defines it. The old program averaged over all inputs and
+  outputs and counted the other side as 100\,\%.
+\item \textbf{DMUs outside the technology \mk{X}:} Their score can be better than 100\,\% without
+  superefficiency. The old program showed 100\,\%.
+\item \textbf{Weights for the score \ui{big}:} They are scaled as described in Section~\ref{sec:table}. The
+  old program could show very large output weights with the same proportions.
+\item \textbf{Extra files:} The files \texttt{schema.ini} (for text files) and \texttt{bpmpd.par} (for the old
+  solver) are no longer needed.
+\item \textbf{Solver:} EMS now uses HiGHS instead of BPMPD. Weights and benchmarks can differ where they are
+  not unique.
+\end{itemize}
+
+\section{Acknowledgements}
+
+EMS solves linear programs with HiGHS (Huangfu and Hall, 2018) and reads and writes Excel files with
+SheetJS. Thanks to Csaba M\'esz\'aros, the author of BPMPD, for his support during the development of the first
+versions, and to Laurens Cherchye for valuable discussions. EMS 2.0 was developed with the help of
+Claude (Anthropic).
+
+\section{License and disclaimer}
+
+EMS is open source software under the MIT license. The source code is at
+\url{https://github.com/holgerscheel/ems}. The button \ui{About} shows the license and those of the
+components.
+
+The software is provided as it is, without warranty of any kind, express or implied, including any
+implied warranty of fitness for a particular purpose. The author accepts no responsibility for damages
+resulting from its use. You, its user, assume all risks when using it.
+
+\newcommand{\bib}[1]{\par\hangindent=1.5em\hangafter=1 #1}
+\section{Literature}
+\raggedright
+\setlength{\parskip}{3pt}
+
+\bib{\textsc{Allen, R., Athanassopoulos, A., Dyson, R., Thanassoulis, E.} (1997), Weights restrictions and value
+judgements in Data Envelopment Analysis: Evolution, development and future directions, \emph{Annals of
+Operations Research}, 73, 13--34.}
+
+\bib{\textsc{Andersen, P., Petersen, N. C.} (1993), A procedure for ranking efficient units in Data Envelopment
+Analysis, \emph{Management Science}, 39, 1261--1264.}
+
+\bib{\textsc{Banker, R. D., Charnes, A., Cooper, W. W.} (1984), Some models for estimating technical and scale
+inefficiencies in Data Envelopment Analysis, \emph{Management Science}, 30, 1078--1092.}
+
+\bib{\textsc{Banker, R. D., Morey, R. C.} (1986), Efficiency analysis for exogenously fixed inputs and outputs,
+\emph{Operations Research}, 34, 513--521.}
+
+\bib{\textsc{Briec, W.} (1999), H\"older distance function and measurement of technical efficiency, \emph{Journal of
+Productivity Analysis}, 11, 111--132.}
+
+\bib{\textsc{Charnes, A., Clark, C. T., Cooper, W. W., Golany, B.} (1985a), A developmental study of Data
+Envelopment Analysis in measuring the efficiency of maintenance units in the U.S. air forces, \emph{Annals of
+Operations Research}, 2, 95--112.}
+
+\bib{\textsc{Charnes, A., Cooper, W. W., Golany, B., Seiford, L., Stutz, J.} (1985b), Foundations of Data
+Envelopment Analysis for Pareto-Koopmans efficient empirical production functions, \emph{Journal of
+Econometrics}, 30, 91--107.}
+
+\bib{\textsc{Charnes, A., Cooper, W. W., Rhodes, E.} (1978), Measuring the efficiency of decision making units,
+\emph{European Journal of Operational Research}, 2, 429--444.}
+
+\bib{\textsc{Charnes, A., Rousseau, J. J., Semple, J. H.} (1996), Sensitivity and stability of efficiency
+classifications in Data Envelopment Analysis, \emph{Journal of Productivity Analysis}, 7, 5--18.}
+
+\bib{\textsc{Cooper, W. W., Seiford, L. M., Tone, K.} (2007), \emph{Data Envelopment Analysis: A Comprehensive Text
+with Models, Applications, References and DEA-Solver Software}, 2nd ed., Springer, New York.}
+
+\bib{\textsc{Deprins, D., Simar, L., Tulkens, H.} (1984), Measuring labor-efficiency in post offices, in: Marchand,
+M., Pestieau, P., Tulkens, H. (eds.), \emph{The Performance of Public Enterprises: Concepts and Measurement},
+North-Holland, Amsterdam, 243--267.}
+
+\bib{\textsc{F\"are, R., Grosskopf, S., Norris, M., Zhang, Z.} (1994), Productivity growth, technical progress, and
+efficiency change in industrialized countries, \emph{American Economic Review}, 84, 66--83.}
+
+\bib{\textsc{F\"are, R., Lovell, C. A. K.} (1978), Measuring the technical efficiency of production, \emph{Journal of
+Economic Theory}, 19, 150--162.}
+
+\bib{\textsc{Farrell, M. J.} (1957), The measurement of productive efficiency, \emph{Journal of the Royal Statistical
+Society, Series A}, 120, 253--290.}
+
+\bib{\textsc{Huangfu, Q., Hall, J. A. J.} (2018), Parallelizing the dual revised simplex method, \emph{Mathematical
+Programming Computation}, 10, 119--142.}
+
+\bib{\textsc{Podinovski, V. V.} (2004), Production trade-offs and weight restrictions in Data Envelopment Analysis,
+\emph{Journal of the Operational Research Society}, 55, 1311--1322.}
+
+\bib{\textsc{Scheel, H.} (2000), \emph{Effizienzma{\ss}e der Data Envelopment Analysis}, Gabler, Wiesbaden.}
+
+\bib{\textsc{Staat, M.} (1999), Treating non-discretionary variables one way or the other: Implications for efficiency
+scores and their interpretation, in: Westermann, G. (ed.), \emph{Data Envelopment Analysis in the Service
+Sector}, Gabler, Wiesbaden, 23--50.}
+
+\bib{\textsc{Tone, K.} (2001), A slacks-based measure of efficiency in data envelopment analysis, \emph{European
+Journal of Operational Research}, 130, 498--509.}
+
+\end{document}
