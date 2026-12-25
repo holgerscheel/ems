@@ -10,7 +10,7 @@ const parseText = (text: string) => parseData(readCells(new TextEncoder().encode
 
 test("An Excel file is read completely", () => {
   assert.equal(example.dmuNames.length, 48);
-  assert.deepEqual(example.inputs.map(f => f.name), ["Cost {I}", "stuff {I}", "clients {I}"]);
+  assert.deepEqual(example.inputs.map(f => f.name), ["cost {I}", "staff {I}", "clients {I}"]);
   assert.deepEqual(example.x[0], [152.65, 129.95, 128.63]);
   assert.deepEqual(exampleWeights.wp, [[1, -1, 0], [0, 0, 0], [0, 0, 0]]);
   assert.deepEqual(exampleWeights.wq, [[0, 0], [1, -0.3], [-1, 3]]);
