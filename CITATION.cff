@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use EMS, please cite the user's manual."
+title: "EMS: Efficiency Measurement System"
+type: software
+authors:
+  - family-names: Scheel
+    given-names: Holger
+url: "https://www.holger-scheel.de/ems/"
+repository-code: "https://github.com/holgerscheel/ems"
+license: MIT
+preferred-citation:
+  type: manual
+  title: "EMS: Efficiency Measurement System User's Manual"
+  authors:
+    - family-names: Scheel
+      given-names: Holger
+  year: 2026
+  version: "2.0"
+  url: "https://www.holger-scheel.de/ems/"
