@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use EMS, please cite the user's manual."
+message: "If you use EMS, please cite it as below."
 title: "EMS: Efficiency Measurement System"
 type: software
 authors:
@@ -10,8 +10,8 @@ doi: 10.5281/zenodo.25637810
 repository-code: "https://github.com/holgerscheel/ems"
 license: MIT
 preferred-citation:
-  type: manual
-  title: "EMS: Efficiency Measurement System User's Manual"
+  type: software
+  title: "EMS: Efficiency Measurement System"
   authors:
     - family-names: Scheel
       given-names: Holger
