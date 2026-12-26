@@ -18,7 +18,7 @@ cd ems
 npm install
 npm run build    # writes dist/ems.html, open it with a double click
 npm run check    # type check
-npm test         # takes about half a minute
+npm test         # takes about a minute
 ```
 
 ## Structure

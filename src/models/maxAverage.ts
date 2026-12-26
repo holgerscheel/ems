@@ -1,6 +1,6 @@
 import { Model, sum } from "../lp/model.ts";
 import type { Orientation } from "../dea/types.ts";
-import { improvement, positionByImprovement, scoreFor, type DeaModel, type DeaProblem } from "./problem.ts";
+import { improvement, measuredFactors, positionByImprovement, scoreFor, type DeaModel } from "./problem.ts";
 import { addTechnology, slackSum } from "./technology.ts";
 
 // maxAverage distance (Färe-Lovell, Russell): the largest average of relative improvements.
@@ -14,15 +14,6 @@ import { addTechnology, slackSum } from "./technology.ts";
 //   θ_i = 1 − α_i and φ_r = 1 + β_r if oriented, θ_i = α_i and φ_r = β_r if not.
 // The average runs over the measured factors: discretionary and with a positive value.
 // A second step maximizes the slacks that the factors do not cover.
-
-/** Inputs and outputs that have a factor in the average measures. */
-export function measuredFactors(problem: DeaProblem, orientation: Orientation) {
-  const { o, x, y, discretionaryInputs, discretionaryOutputs } = problem;
-  return {
-    inputs: orientation === "OUT" ? [] : discretionaryInputs.filter(i => x[o][i] > 0),
-    outputs: orientation === "IN" ? [] : discretionaryOutputs.filter(r => y[o][r] > 0),
-  };
-}
 
 const maxAverage = (orientation: Orientation): DeaModel => ({
   distance: "MAXAVG",
@@ -45,9 +36,7 @@ const maxAverage = (orientation: Orientation): DeaModel => ({
     return m;
   },
 
-  evaluate(problem, solve) {
-    const measured = measuredFactors(problem, orientation);
-    if (measured.inputs.length + measured.outputs.length === 0) return { outcome: "unbounded" }; // nothing to measure
+  evaluate(_, solve) {
     const solution = solve(this.build);
     if (solution.outcome !== "optimal") return solution;
     const factors = (name: string) =>
