@@ -6,7 +6,7 @@
   --ink: light-dark(#1b2124, #e6eaec);
   --muted: light-dark(#566168, #9ba7ae);
   --line: light-dark(#cfd6d9, #384147);
-  --title: #000080; /* the title bar of old Windows programs */
+  --title: #00004a; /* the title bar, a darker navy than the accent */
   --accent: light-dark(#000080, #a9b8ff);
   --on-accent: light-dark(#ffffff, #0d1a1f);
   --efficient: light-dark(#d5f3f7, #12414b); /* efficient DMUs in cyan, as in EMS 1.3 */
