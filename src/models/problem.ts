@@ -43,6 +43,15 @@ export interface Evaluated {
   factors?: { inputs: Map<number, number>; outputs: Map<number, number> };
 }
 
+/** For a score that is a sum of slacks. */
+export interface ScoredSlacks {
+  /** Inputs and outputs whose slacks are in the sum */
+  inputs: readonly number[];
+  outputs: readonly number[];
+  /** The first objective is the sum divided by this unit, so score and weights are multiplied by it. */
+  unit: number;
+}
+
 /**
  * A DEA model on the convex technology. The program reads
  *   the variables "λ" (intensities), "s⁻" and "s⁺" (slacks),
@@ -55,8 +64,19 @@ export interface DeaModel {
   build: Build;
   /** Only needed if the score is more than the first objective of a single LP. */
   evaluate?(problem: DeaProblem, solve: (build: Build) => Solution | NoSolution): Evaluated | NoSolution;
+  /** Only for scores that are a sum of slacks. All other scores need a positive measured factor. */
+  scoredSlacks?(problem: DeaProblem): ScoredSlacks;
   /** Position of the DMU, judged by its score. Slacks are checked separately. */
   position(result: Measurement, problem: DeaProblem): Position;
+}
+
+/** Inputs and outputs with a relative improvement: discretionary, on the measured side and with a positive value. */
+export function measuredFactors(problem: DeaProblem, orientation: Orientation) {
+  const { o, x, y, discretionaryInputs, discretionaryOutputs } = problem;
+  return {
+    inputs: orientation === "OUT" ? [] : discretionaryInputs.filter(i => x[o][i] > 0),
+    outputs: orientation === "IN" ? [] : discretionaryOutputs.filter(r => y[o][r] > 0),
+  };
 }
 
 const SCORE_TOLERANCE = 1e-6;

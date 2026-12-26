@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Dataset, Distance, DmuResult, ModelSpec, Orientation, ReturnsToScale } from "../src/dea/types.ts";
 import { diagnose } from "../src/dea/diagnose.ts";
+import { columnMean } from "../src/dea/convex.ts";
 import { createEvaluator } from "../src/dea/evaluator.ts";
 import { resultTable } from "../src/ui/resultTable.ts";
 import { defaultFormat } from "../src/ui/format.ts";
@@ -304,7 +305,9 @@ test("A diagnosis contains the log of the solver and an LP with the same optimum
     assert.match(lps[0], /lambda_\d+/);
     assert.match(lps[0], /p_1:/);
     const { ObjectiveValue } = highs.solve(lps[0]);
-    if (spec.distance !== "MAXAVG") close(Math.abs(ObjectiveValue), score, score, JSON.stringify(variant));
+    // The additive objective is divided by the largest mean of the outputs.
+    const unit = spec.distance === "ADD" ? Math.max(...example.outputs.map((_, r) => columnMean(example.y, r))) : 1;
+    if (spec.distance !== "MAXAVG") close(Math.abs(ObjectiveValue) * unit, score, score, JSON.stringify(variant));
   }
 });
 

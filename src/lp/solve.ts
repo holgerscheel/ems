@@ -188,22 +188,31 @@ class GrowingLp {
   private run(): Outcome {
     const { highs, lp } = this;
     const { optimal, infeasible, unbounded } = highs.constants.modelStatus;
-    const start = () => { this.diagnosis ? this.diagnosis.run(highs, lp) : lp.run(); };
-    start();
-    if (![optimal, infeasible, unbounded].some(s => s === lp.getModelStatus())) {
+    /** False if there is no result. For numerical trouble, HiGHS either says so or throws an error. */
+    const hasResult = (): boolean => {
+      try {
+        this.diagnosis ? this.diagnosis.run(highs, lp) : lp.run();
+      } catch (error) {
+        if ((error as Error).name !== "HighsError") throw error;
+        this.diagnosis?.note((error as Error).message);
+        return false;
+      }
+      return [optimal, infeasible, unbounded].some(s => s === lp.getModelStatus());
+    };
+    if (!hasResult()) {
       // A fresh start without the old basis often resolves numerical trouble.
       this.diagnosis?.note("No result, second attempt from scratch");
       lp.clearSolver();
-      start();
+      if (!hasResult()) {
+        this.diagnosis?.note("The solver failed");
+        this.keepLp(true);
+        return "failed";
+      }
     }
     switch (lp.getModelStatus()) {
       case optimal: return "optimal";
       case infeasible: return "infeasible";
-      case unbounded: return "unbounded";
-      default:
-        this.diagnosis?.note("The solver failed");
-        this.keepLp(true);
-        return "failed";
+      default: return "unbounded";
     }
   }
 

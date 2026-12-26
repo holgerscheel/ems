@@ -3,7 +3,7 @@ import type { Highs } from "highs";
 import type { Diagnosis } from "../lp/diagnosis.ts";
 import { columnTable, solveWithGrowingReferenceSet, type ColumnTable, type Infeasible, type Solution } from "../lp/solve.ts";
 import { findModel } from "../models/index.ts";
-import type { DeaModel, DeaProblem } from "../models/problem.ts";
+import { measuredFactors, type DeaModel, type DeaProblem } from "../models/problem.ts";
 import type { Dataset, DmuResult, Job, Measurement, ModelSpec, Status, WeightsRestrictions } from "./types.ts";
 
 /** From this size on, a slack (relative to the column mean) or a λ counts as positive. */
@@ -23,17 +23,26 @@ export class ConvexEvaluator {
   private readonly startSet: number[];
   private readonly columns: ColumnTable;
 
-  constructor(highs: Highs, spec: ModelSpec, data: Dataset, restrictions: WeightsRestrictions | null, job: Job) {
+  /** `startSet` is the first reference set. Tests use all DMUs to check the default. */
+  constructor(
+    highs: Highs, spec: ModelSpec, data: Dataset, restrictions: WeightsRestrictions | null, job: Job, startSet?: number[],
+  ) {
     this.highs = highs;
     this.model = findModel(spec);
     this.superefficiency = spec.superefficiency;
     this.problem = scaledProblem(data, spec, spec.restrictWeights ? restrictions : null, job.technology);
-    this.startSet = extremeDmus(this.problem);
+    this.startSet = startSet ?? extremeDmus(this.problem);
     this.columns = columnTable(this.model.build(this.problem));
   }
 
   evaluate(o: number, diagnosis?: Diagnosis): DmuResult {
     const problem = { ...this.problem, o };
+    const scored = this.model.scoredSlacks?.(problem);
+    if (!scored) {
+      const measured = measuredFactors(problem, this.model.orientation);
+      if (measured.inputs.length + measured.outputs.length === 0) return noScore(problem, "undefined");
+    }
+
     const solve = (build: DeaModel["build"]) =>
       solveWithGrowingReferenceSet(
         this.highs,
@@ -60,11 +69,13 @@ export class ConvexEvaluator {
     const { score, solution, factors } = evaluated;
     const { inputs, outputs, discretionaryInputs, discretionaryOutputs, unitX, unitY } = problem;
     const unbounded = solution.secondObjectiveUnbounded;
-    const slack = (value: number) => (unbounded ? NaN : value > POSITIVE ? value : 0);
+    // Without a second optimum, only the slacks that make up the score are known.
+    const slack = (value: number, isScored = false) => (unbounded && !isScored ? NaN : value > POSITIVE ? value : 0);
+    const unit = scored?.unit ?? 1;
     const measurement: Measurement = {
-      score,
-      inputSlacks: inputs.map(i => slack(solution.values("s⁻").get(i)!) * unitX[i]),
-      outputSlacks: outputs.map(r => slack(solution.values("s⁺").get(r)!) * unitY[r]),
+      score: score * unit,
+      inputSlacks: inputs.map(i => slack(solution.values("s⁻").get(i)!, scored?.inputs.includes(i)) * unitX[i]),
+      outputSlacks: outputs.map(r => slack(solution.values("s⁺").get(r)!, scored?.outputs.includes(r)) * unitY[r]),
       inputFactors: factors ? inputs.map(i => factors.inputs.get(i) ?? NaN) : [],
       outputFactors: factors ? outputs.map(r => factors.outputs.get(r) ?? NaN) : [],
     };
@@ -81,17 +92,17 @@ export class ConvexEvaluator {
         .filter(([, lambda]) => lambda > POSITIVE)
         .map(([dmu, lambda]) => ({ dmu, lambda }))
         .sort((a, b) => a.dmu - b.dmu),
-      ...weights(problem, solution.prices),
+      ...weights(problem, solution.prices, unit),
     };
   }
 }
 
-/** Weights in the units of the data file. */
-function weights({ inputs, outputs, unitX, unitY }: DeaProblem, prices: Solution["prices"]) {
+/** Weights in the units of the data file. `unit` is the one of the first objective. */
+function weights({ inputs, outputs, unitX, unitY }: DeaProblem, prices: Solution["prices"], unit = 1) {
   // More input costs, more output pays: so input rows have prices <= 0, output rows >= 0.
   return {
-    inputWeights: inputs.map(i => Math.max(0, -prices("p").get(i)!) / unitX[i]),
-    outputWeights: outputs.map(r => Math.max(0, prices("q").get(r)!) / unitY[r]),
+    inputWeights: inputs.map(i => Math.max(0, -prices("p").get(i)!) * unit / unitX[i]),
+    outputWeights: outputs.map(r => Math.max(0, prices("q").get(r)!) * unit / unitY[r]),
   };
 }
 

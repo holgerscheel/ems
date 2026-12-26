@@ -1,8 +1,8 @@
 import { Model } from "../lp/model.ts";
 import type { Solution } from "../lp/solve.ts";
 import type { Orientation } from "../dea/types.ts";
-import { factorFor, measuredFactors } from "./maxAverage.ts";
-import { improvement, positionByImprovement, scoreFor, type DeaModel, type DeaProblem } from "./problem.ts";
+import { factorFor } from "./maxAverage.ts";
+import { improvement, measuredFactors, positionByImprovement, scoreFor, type DeaModel, type DeaProblem } from "./problem.ts";
 import { addTechnology, slackSum } from "./technology.ts";
 
 // minAverage distance: the smallest average of relative improvements that makes the DMU weakly
@@ -51,7 +51,6 @@ const minAverage = (orientation: Orientation): DeaModel => ({
     const all = measuredFactors(problem, "NON");
     const measured = measuredFactors(problem, orientation);
     const count = measured.inputs.length + measured.outputs.length;
-    if (count === 0) return { outcome: "unbounded" }; // nothing to measure
 
     let best: { factor: SingleFactor; solution: Solution; delta: number } | null = null;
     const candidates: SingleFactor[] = [

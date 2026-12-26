@@ -25,7 +25,8 @@ export function diagnose(
     "",
     "All data are divided by the column means. The LPs contain only the DMUs that are needed;",
     "lambda_12 belongs to the 12th DMU of the data. Maximization is written as minimization of",
-    "the negative objective. An LP file holds the LP of the first objective, or the first LP that failed.",
+    "the negative objective. The additive objective is divided by the largest column mean in it.",
+    "An LP file holds the LP of the first objective, or the first LP that failed.",
   ];
   return { title, log: `${introduction.join("\n")}\n${diagnosis.log}`, lps: diagnosis.lps };
 }

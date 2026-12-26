@@ -1,6 +1,6 @@
 EMS (Efficiency Measurement System) is free software for data envelopment analysis (DEA). It runs in your browser without installation, and your data stays on your computer.
 
-**New in 2.0.2:** EMS has a slim navy header with smaller buttons, so more rows of the table are visible. The calculations are the same as in 2.0.1.
+**New in 2.0.3:** Improved robustness for data on very different scales.
 
 **Files**
 

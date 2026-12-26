@@ -12,6 +12,7 @@ import type { Dataset, Distance, DmuList, DmuResult, Job, ModelSpec } from "./ty
 
 /** The distances that gain() can compute. A new one has to be added there first. */
 const DISTANCES: Distance[] = ["RAD", "ADD", "MAXAVG"];
+/** Differences up to this size are rounding errors, relative to the score or the column mean. */
 const TIE = 1e-9;
 const MAX_LIST = 100;
 
@@ -66,8 +67,9 @@ export class NonconvexEvaluator {
     });
     if (best === -Infinity) return { ...empty, status: "efficient", score: Infinity };
 
+    const tolerance = TIE * (distance === "ADD" ? best : Math.max(1, Math.abs(best)));
     const winners = technology
-      .filter((_, k) => gains[k] >= best - TIE * Math.max(1, Math.abs(best)))
+      .filter((_, k) => gains[k] >= best - tolerance)
       .map(j => this.candidate(j, o, best));
     const slackSum = ({ inputSlacks, outputSlacks }: Candidate) =>
       inputSlacks.reduce((total, s, i) => total + (data.inputs[i].discretionary ? s / this.unitX[i] : 0), 0) +
@@ -119,7 +121,7 @@ export class NonconvexEvaluator {
       // The radial distance may be negative (superefficiency), so its factors may get worse.
       if (slack < 0 && !(radial && measured && own !== 0)) return false;
       if (!measured) return true;
-      if (distance === "ADD") total += slack;
+      if (distance === "ADD") total += this.clean(slack, isInput, index);
       else if (own > 0) {
         smallest = Math.min(smallest, slack / own);
         total += slack / own;
@@ -135,6 +137,11 @@ export class NonconvexEvaluator {
     return distance === "ADD" ? total : total / count;
   }
 
+  /** Sets a slack to 0 if it is only a rounding error. */
+  private clean(slack: number, isInput: boolean, index: number): number {
+    return slack > TIE * (isInput ? this.unitX : this.unitY)[index] ? slack : 0;
+  }
+
   /** Slacks that remain after the measured improvement. */
   private candidate(j: number, o: number, gain: number): Candidate {
     const { data, spec: { distance } } = this;
@@ -142,14 +149,13 @@ export class NonconvexEvaluator {
       distance === "RAD" && this.isMeasured(isInput, index) ? gain : 0;
     const covered = (isInput: boolean, index: number, own: number) =>
       distance === "MAXAVG" && this.isMeasured(isInput, index) && own > 0;
-    const clean = (slack: number, unit: number) => (slack > TIE * unit ? slack : 0);
     return {
       j,
       gain,
       inputSlacks: data.x[o].map((own, i) =>
-        covered(true, i, own) ? 0 : clean((1 - share(true, i)) * own - data.x[j][i], this.unitX[i])),
+        covered(true, i, own) ? 0 : this.clean((1 - share(true, i)) * own - data.x[j][i], true, i)),
       outputSlacks: data.y[o].map((own, r) =>
-        covered(false, r, own) ? 0 : clean(data.y[j][r] - (1 + share(false, r)) * own, this.unitY[r])),
+        covered(false, r, own) ? 0 : this.clean(data.y[j][r] - (1 + share(false, r)) * own, false, r)),
     };
   }
 
