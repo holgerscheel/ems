@@ -67,8 +67,8 @@ your own computer, and your data are not uploaded. The downloaded file also work
 connection. Downloads and news are on the EMS homepage:
 \begin{center}\url{\emsurl}\end{center}
 
-\textbf{How to cite.} Scheel, Holger (2026), \emph{EMS: Efficiency Measurement System User's Manual},
-Version \version, \url{\emsurl},\\
+\textbf{How to cite.} Scheel, Holger (2026), \emph{EMS: Efficiency Measurement System},
+Version \version, \url{\emsurl},
 \url{https://doi.org/10.5281/zenodo.25637810}
 
 \section{Preparing the input output data}\label{sec:data}
@@ -108,8 +108,9 @@ with negative values, but it shows a warning, because the interpretation of the 
 
 \keywords{\mk{IN}\\ \mk{ON}}
 \textbf{Non-discretionary factors} are inputs and outputs that the DMUs cannot control. EMS keeps their
-values fixed: the distance to the frontier is measured only in the discretionary inputs and outputs. EMS
-uses the idea of Banker and Morey (1986). For an overview, see Staat (1999).
+values fixed: the distance to the frontier is measured only in the discretionary inputs and outputs. The
+benchmarks may still use less of a non-discretionary input or produce more of a non-discretionary output. EMS
+shows this as a slack, but it does not count for the status. EMS uses the idea of Banker and Morey (1986). For an overview, see Staat (1999).
 
 \section{Preparing weights restrictions}\label{sec:weights}
 
@@ -471,9 +472,10 @@ negative). The result of this step therefore does not depend on the units of mea
 can remain depends on the distance:
 
 \begin{itemize}
-\item \textbf{Radial and minAverage:} slacks in all discretionary inputs and outputs.
+\item \textbf{Radial and minAverage:} slacks in all inputs and outputs.
 \item \textbf{maxAverage:} only slacks that the average does not cover. These are slacks of the outputs for the input
-  orientation, slacks of the inputs for the output orientation, and slacks of outputs with the value~0.
+  orientation, slacks of the inputs for the output orientation, and slacks of all other factors that are not in
+  the average, such as those with the value~0, negative values or non-discretionary factors.
 \item \textbf{Additive:} the score itself is the sum of the slacks. The second step only adds the outputs for the input
   orientation and the inputs for the output orientation. The non-oriented version does not need it.
 \end{itemize}
@@ -604,6 +606,13 @@ Some entries need an explanation:
 
 Optimal weights and benchmarks need not be unique. Another solver can show different ones for the
 same score.
+
+With weights restrictions, the benchmarks and slacks alone need not add up to the improved values of a DMU,
+because the restrictions allow additional trade-offs (the variables $\mu_h$ in
+Section~\ref{sec:technology}), which EMS does not show.
+
+Very small intensities (up to $10^{-6}$) are not listed as benchmarks. If a DMU is at least about 100\,000
+times smaller than the average, its results become inaccurate.
 
 \subsection{Working with tables}
 
